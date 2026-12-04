@@ -22,6 +22,7 @@ jobs:
           - "3.4"
           - "4.0"
         rails:
+          - "8.0"
           - "8.1"
           - "master"
       fail-fast: false
