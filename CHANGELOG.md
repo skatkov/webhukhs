@@ -6,6 +6,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 ## Unreleased
 
 ### Changed
+- Webhukhs now requires Rails 8.1 or newer and Ruby 3.2 or newer. Rails 7.2 and 8.0 are no longer supported.
 - The status column of the listing is held open at the width of the longest status, so a row coming
   back from a retry with a shorter one does not shift the columns after it.
 - `admin_table` also takes rows that are already rendered, as well as records and a block of cells.

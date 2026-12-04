@@ -3,7 +3,7 @@ PATH
   specs:
     webhukhs (0.8.2)
       assiette (~> 0.6)
-      rails (>= 7.2)
+      rails (>= 8.1)
       state_machine_enum
 
 GEM
@@ -249,7 +249,7 @@ DEPENDENCIES
   debug
   propshaft
   puma (>= 6.0)
-  rails (>= 7.2)
+  rails (>= 8.1)
   sqlite3 (>= 2.1)
   tzinfo-data
   webhukhs!

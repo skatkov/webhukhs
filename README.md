@@ -191,8 +191,8 @@ otherwise; use a Ruby with UUIDv7 support if you need UUID primary keys.
 
 ## Requirements
 
-- Ruby >= 3.1
-- Rails >= 7.2
+- Ruby >= 3.2
+- Rails >= 8.1
 
 ## Error reporter
 
