@@ -28,7 +28,7 @@ Gem::Specification.new do |spec|
   end
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "rails", ">= 8.1"
+  spec.add_dependency "rails", ">= 8.0"
   spec.add_dependency "assiette", "~> 0.6"
   spec.add_dependency "state_machine_enum"
   spec.add_development_dependency "appraisal"
