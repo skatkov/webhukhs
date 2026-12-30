@@ -16,7 +16,7 @@ jobs:
         with:
           ruby-version: "4.0"
           bundler-cache: true
-      - uses: browser-actions/setup-chrome@v1
+      - uses: browser-actions/setup-chrome@v2
         id: setup-chrome
         with:
           chrome-version: stable
