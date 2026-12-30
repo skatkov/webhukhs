@@ -11,13 +11,14 @@ unless ActiveRecord::Base.connection.data_source_exists?("string_id_received_web
   ActiveRecord::Migration.verbose = false
 
   begin
+    headers_type = Test.headers_column_type
     ActiveRecord::Schema.define do
       create_table "string_id_received_webhooks", id: :string, force: true do |t|
         t.string "handler_event_id", null: false
         t.string "handler_module_name", null: false
         t.string "status", default: "received", null: false
         t.binary "body", null: false
-        t.json "request_headers", null: true
+        t.column "request_headers", headers_type, null: true
         t.datetime "created_at", null: false
         t.datetime "updated_at", null: false
       end

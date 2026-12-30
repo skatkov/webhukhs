@@ -37,6 +37,7 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "magic_frozen_string_literal"
   spec.add_development_dependency "minitest", "~> 5.0"
   spec.add_development_dependency "minitest-strict", "~> 1.0"
+  spec.add_development_dependency "pg", "~> 1.6"
   spec.add_development_dependency "sqlite3"
   spec.add_development_dependency "sprockets-rails"
   spec.add_development_dependency "yard-lint"
