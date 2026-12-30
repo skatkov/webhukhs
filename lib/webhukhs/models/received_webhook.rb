@@ -37,7 +37,7 @@ module Webhukhs
     def request=(action_dispatch_request)
       # Filter out all Rack-specific headers such as "rack.input" and the like. We are
       # only interested in the actual HTTP headers presented by the webserver. Mostly...
-      headers = action_dispatch_request.env.filter_map do |header_name, header_value|
+      headers = action_dispatch_request.env.except("RAW_POST_DATA").filter_map do |header_name, header_value|
         if header_name.instance_of?(String) && header_name.upcase == header_name && header_value.instance_of?(String)
           # shortcut: scrubs invalid UTF-8 header bytes to U+FFFD for the JSON column, base64-wrap non-UTF-8 values if a sender ever signs raw obs-text headers
           [header_name, String.new(header_value, encoding: Encoding::UTF_8).scrub]
@@ -49,9 +49,6 @@ module Webhukhs
       # controller gets mounted under a parametrized path - and the path component actually is a parameter that the webhook
       # handler either needs for validation or for processing
       headers["action_dispatch.request.path_parameters"] = action_dispatch_request.env.fetch("action_dispatch.request.path_parameters")
-
-      # ...and the raw request body - because we already save it separately
-      headers.delete("RAW_POST_DATA")
 
       # Verify the request body is not too large
       request_body_io = action_dispatch_request.env.fetch("rack.input")
