@@ -3,7 +3,6 @@
 require "assiette"
 require_relative "admin/engine"
 
-# Public namespace for Webhukhs runtime and configuration.
 module Webhukhs
   # Optional, read-only admin UI for received webhooks. It gets loaded along with Webhukhs, but stays
   # out of the way until you mount {Webhukhs::Admin::Engine} - behind your own authentication.

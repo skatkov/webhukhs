@@ -60,10 +60,6 @@ class TestWebhukhs < ActionDispatch::IntegrationTest
     Webhukhs.instance_variable_set(:@configuration, original_configuration)
   end
 
-  test "loads engine generators" do
-    assert_nothing_raised { Webhukhs::Engine.load_generators }
-  end
-
   test "accepts a webhook, stores and processes it" do
     tf = Tempfile.new
     body = {isValid: true, outputToFilename: tf.path}

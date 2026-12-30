@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Namespace for webhook ingestion and processing classes.
 module Webhukhs
   # Base class for webhook handlers.
   class BaseHandler

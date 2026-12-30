@@ -6,33 +6,27 @@ require "action_controller"
 require "rails"
 
 module Test
-  DEFAULT_DATABASE_PATH = File.expand_path("development.sqlite3", __dir__)
-  DEFAULT_DATABASE_URL = "sqlite3:#{DEFAULT_DATABASE_PATH}"
+  DEFAULT_DATABASE_URL = "sqlite3:#{File.expand_path("development.sqlite3", __dir__)}"
 
-  def self.database_url
-    ENV.fetch("DATABASE_URL", DEFAULT_DATABASE_URL)
-  end
-
-  def self.database_path
-    File.expand_path(database_url.delete_prefix("sqlite3:"))
+  def self.headers_column_type
+    (ActiveRecord::Base.connection_db_config.adapter == "postgresql") ? :jsonb : :json
   end
 
   def self.establish_database_connection
-    database = database_path
-
-    ENV["DATABASE_URL"] = database_url
-    ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: database)
+    ENV["DATABASE_URL"] ||= DEFAULT_DATABASE_URL
+    ActiveRecord::Base.establish_connection(ENV["DATABASE_URL"])
     ActiveRecord::Base.logger = Logger.new(nil)
   end
 
   def self.define_test_schema
+    headers_type = headers_column_type
     ActiveRecord::Schema.define do
       create_table "received_webhooks", force: :cascade do |t|
         t.string "handler_event_id", null: false
         t.string "handler_module_name", null: false
         t.string "status", default: "received", null: false
         t.binary "body", null: false
-        t.json "request_headers", null: true
+        t.column "request_headers", headers_type, null: true
         t.datetime "created_at", null: false
         t.datetime "updated_at", null: false
         t.index ["handler_module_name", "handler_event_id"], name: "webhook_dedup_idx", unique: true

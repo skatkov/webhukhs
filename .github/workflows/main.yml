@@ -40,3 +40,35 @@ jobs:
           bundler-cache: true
       - name: Tests and lint
         run: bundle exec rake
+
+  postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: PostgreSQL (Ruby 4.0, Rails 8.1)
+    env:
+      BUNDLE_GEMFILE: gemfiles/rails_8.1.gemfile
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/webhukhs_test
+      SIMPLECOV: "1"
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: webhukhs_test
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d webhukhs_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - name: Tests and lint
+        run: bundle exec rake
