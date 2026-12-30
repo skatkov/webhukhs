@@ -101,7 +101,8 @@ module Webhukhs
     #
     # @return [ActionDispatch::Request]
     def request
-      ActionDispatch::Request.new(request_headers.merge("rack.input" => StringIO.new(body.b)))
+      env = request_headers.transform_values { |value| value.instance_of?(String) ? value.b : value }
+      ActionDispatch::Request.new(env.merge("rack.input" => StringIO.new(body.b)))
     end
 
     # Whether this webhook can be put back in line for processing.

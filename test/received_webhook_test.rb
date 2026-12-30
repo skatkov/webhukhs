@@ -165,6 +165,32 @@ class ReceivedWebhookTest < ActiveSupport::TestCase
     end
   end
 
+  test "request reader coerces reconstructed string headers to binary to match the body" do
+    raw_body = '{"name":"Łukasz"}'.b
+    webhook = Webhukhs::ReceivedWebhook.create!(
+      handler_event_id: "binary-headers-read",
+      handler_module_name: "WebhookTestHandler",
+      status: "received",
+      body: raw_body,
+      request_headers: {
+        "CONTENT_TYPE" => "application/json",
+        "CONTENT_LENGTH" => raw_body.bytesize.to_s,
+        "HTTP_X_ID" => "msg_é",
+        "action_dispatch.request.path_parameters" => {"user_id" => "123"}
+      }
+    )
+
+    reloaded = Webhukhs::ReceivedWebhook.find(webhook.id)
+    reconstructed = reloaded.request
+    header = reconstructed.headers["X-Id"]
+
+    assert_equal Encoding::ASCII_8BIT, header.encoding
+    assert_equal "msg_é".b, header
+    assert_equal "msg_é.".b + raw_body, "#{header}.#{reconstructed.raw_post}"
+    assert_equal({"user_id" => "123"}, reconstructed.path_parameters)
+    assert_equal Encoding::UTF_8, reloaded.request_headers.fetch("HTTP_X_ID").encoding
+  end
+
   test "assigns uuid ids for string primary keys" do
     with_overridden_singleton_methods(SecureRandom, {
       respond_to?: ->(method_name, include_all = false) {
