@@ -1,5 +1,5 @@
 class AddHeadersToWebhukhsWebhooks < ActiveRecord::Migration<%= migration_version %>
   def change
-    add_column :received_webhooks, :request_headers, :json, null: true
+    add_column :received_webhooks, :request_headers, <%= request_headers_column_type.inspect %>, null: true
   end
 end

@@ -23,6 +23,10 @@ This format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
   could, so that a webhook refused by a handler that was misconfigured at the time can be put back
   in line once the configuration is right.
 
+### Fixed
+- Generate `:jsonb` instead of `:json` for `request_headers` on PostgreSQL in `webhukhs:install`, so
+  the migration passes `strong_migrations`.
+
 ## 0.8.2
 
 ### Changed

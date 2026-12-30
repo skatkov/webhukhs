@@ -41,4 +41,5 @@ end
 hooks.register(:env_infection_post) do
   Rails.application.eager_load!
   Rails.application.config.eager_load_namespaces.each(&:eager_load!)
+  Rails.application.load_generators
 end

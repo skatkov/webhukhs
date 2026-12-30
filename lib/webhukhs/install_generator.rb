@@ -34,5 +34,12 @@ module Webhukhs
     def migration_version
       "[#{ActiveRecord::VERSION::STRING.to_f}]"
     end
+
+    # Selects column type for storing serialized request headers.
+    #
+    # @return [Symbol]
+    def request_headers_column_type
+      (ActiveRecord::Base.connection_db_config.adapter == "postgresql") ? :jsonb : :json
+    end
   end
 end

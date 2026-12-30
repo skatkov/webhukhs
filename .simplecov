@@ -1,5 +1,4 @@
 SimpleCov.cover "lib/**/*.rb"
-SimpleCov.skip "lib/webhukhs/install_generator.rb"
 SimpleCov.skip "lib/webhukhs/templates"
 SimpleCov.skip "lib/webhukhs/version.rb" # Bundler loads this before coverage starts.
 SimpleCov.track_tests
