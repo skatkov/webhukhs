@@ -123,27 +123,6 @@ class ReceivedWebhookTest < ActiveSupport::TestCase
     Webhukhs.configuration.request_body_size_limit = original_limit
   end
 
-  test "request reconstructs the body without mutating stored headers" do
-    request_headers = {
-      "CONTENT_TYPE" => "application/json",
-      "action_dispatch.request.path_parameters" => {"user_id" => "123"}
-    }
-    webhook = Webhukhs::ReceivedWebhook.new(
-      handler_event_id: "request-read",
-      handler_module_name: "WebhookTestHandler",
-      status: "received",
-      body: "payload",
-      request_headers: request_headers.deep_dup
-    )
-
-    request = webhook.request
-    request_body = request.body.read
-
-    assert_equal "payload".b, request_body.b
-    assert_equal Encoding::ASCII_8BIT, request_body.encoding
-    assert_equal request_headers, webhook.request_headers
-  end
-
   test "request reader coerces the reconstructed body to binary" do
     webhook = Webhukhs::ReceivedWebhook.new
 
@@ -163,6 +142,36 @@ class ReceivedWebhookTest < ActiveSupport::TestCase
       assert_equal "payload".b, request_body.b
       assert_equal Encoding::ASCII_8BIT, request_body.encoding
     end
+  end
+
+  test "round-trips binary request headers and body without mutating stored headers" do
+    raw_body = '{"name":"Łukasz"}'.b
+    webhook = Webhukhs::ReceivedWebhook.create!(
+      handler_event_id: "binary-headers-round-trip",
+      handler_module_name: "WebhookTestHandler",
+      request: ActionDispatch::Request.new(
+        "CONTENT_LENGTH" => raw_body.bytesize.to_s.b,
+        "HTTP_X_ID" => "msg_é".b.freeze,
+        "HTTP_USER_AGENT" => "HookBot/\xFF".b,
+        "rack.input" => StringIO.new(raw_body),
+        "action_dispatch.request.path_parameters" => {"user_id" => "123"}
+      )
+    ).reload
+
+    reconstructed = webhook.request
+
+    assert_equal "msg_é.".b + raw_body, "#{reconstructed.headers["X-Id"]}.#{reconstructed.raw_post}"
+    assert_equal "HookBot/\u{FFFD}".b, reconstructed.headers["User-Agent"]
+    assert_equal({"user_id" => "123"}, reconstructed.path_parameters)
+    assert_equal(
+      {
+        "CONTENT_LENGTH" => raw_body.bytesize.to_s,
+        "HTTP_X_ID" => "msg_é",
+        "HTTP_USER_AGENT" => "HookBot/\u{FFFD}",
+        "action_dispatch.request.path_parameters" => {"user_id" => "123"}
+      },
+      webhook.request_headers
+    )
   end
 
   test "assigns uuid ids for string primary keys" do

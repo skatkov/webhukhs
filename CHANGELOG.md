@@ -23,6 +23,10 @@ This format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
   could, so that a webhook refused by a handler that was misconfigured at the time can be put back
   in line once the configuration is right.
 
+### Fixed
+- Encode incoming `ASCII-8BIT` request headers as valid `UTF-8` before JSON persistence and return
+  them as `ASCII-8BIT` from `Webhukhs::ReceivedWebhook#request` to match the binary request body.
+
 ## 0.8.2
 
 ### Changed
