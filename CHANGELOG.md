@@ -5,8 +5,13 @@ This format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ## Unreleased
 
+## 0.9.0
+
 ### Changed
-- Webhukhs now requires Rails 8.0 or newer and Ruby 3.2 or newer. Rails 7.2 is no longer supported.
+- **BREAKING:** Webhukhs now requires Rails 8.0 or newer and Ruby 3.2 or newer. Rails 7.2 is no longer supported.
+- The admin gets loaded with Webhukhs, so `require "webhukhs/admin"` is no longer needed - just mount `Webhukhs::Admin::Engine`.
+- The controller, job, model and handler base class get autoloaded on first use (and eager loaded when `config.eager_load` is on), instead of being required along with the gem.
+- The default `processing_job_class` is now the `"Webhukhs::ProcessingJob"` string, so that configuring Webhukhs does not load the job.
 - The status column of the listing is held open at the width of the longest status, so a row coming
   back from a retry with a shorter one does not shift the columns after it.
 - `admin_table` also takes rows that are already rendered, as well as records and a block of cells.
@@ -26,17 +31,12 @@ This format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Fixed
 - Generate `:jsonb` instead of `:json` for `request_headers` on PostgreSQL in `webhukhs:install`, so the migration passes `strong_migrations`.
-
-### Fixed
 - Encode incoming `ASCII-8BIT` request headers as valid `UTF-8` before JSON persistence and return
   them as `ASCII-8BIT` from `Webhukhs::ReceivedWebhook#request` to match the binary request body.
 
 ## 0.8.2
 
 ### Changed
-- The admin gets loaded with Webhukhs, so `require "webhukhs/admin"` is no longer needed - just mount `Webhukhs::Admin::Engine`.
-- The controller, job, model and handler base class get autoloaded on first use (and eager loaded when `config.eager_load` is on), instead of being required along with the gem.
-- The default `processing_job_class` is now the `"Webhukhs::ProcessingJob"` string, so that configuring Webhukhs does not load the job.
 - Admin URLs no longer include `/received`.
 - Restrict admin sorting to ID, with an ascending/descending toggle, to avoid expensive column sorts.
 - Abbreviate UUIDs to their first and last 4 characters in the admin listing, keeping the full ID on hover.
