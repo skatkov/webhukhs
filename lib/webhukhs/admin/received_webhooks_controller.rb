@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# Public namespace for Webhukhs runtime and configuration.
 module Webhukhs
-  # Read-only administration for received webhooks.
   module Admin
     # Lists and shows stored webhooks, and puts the ones that did not get processed back in line.
     # Beyond that retry the lifecycle belongs to Webhukhs::ProcessingJob.
