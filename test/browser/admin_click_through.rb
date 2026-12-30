@@ -23,12 +23,17 @@ class AdminClickThrough < ActiveSupport::TestCase
     end
   end
 
+  def self.browser
+    # GitHub's Ubuntu runners do not let Chrome set up its sandbox
+    @browser ||= Ferrum::Browser.new(timeout: 10, js_errors: true, browser_options: ENV["CI"] ? {"no-sandbox" => nil} : {}).tap do |browser|
+      Minitest.after_run { browser.quit }
+    end
+  end
+
   setup do
     @base_url = "http://127.0.0.1:#{self.class.server.connected_ports.first}/admin"
     @console_errors = []
-    # GitHub's Ubuntu runners do not let Chrome set up its sandbox
-    browser_options = ENV["CI"] ? {"no-sandbox" => nil} : {}
-    @browser = Ferrum::Browser.new(timeout: 10, js_errors: true, browser_options: browser_options)
+    @browser = self.class.browser
     @browser.on("Log.entryAdded") { |params| @console_errors << params.dig("entry", "text") if params.dig("entry", "level") == "error" }
     @browser.on("Runtime.consoleAPICalled") { |params| @console_errors << params["args"].map { |arg| arg["value"] }.join(" ") if params["type"] == "error" }
     @browser.page.command("Log.enable")
@@ -38,7 +43,7 @@ class AdminClickThrough < ActiveSupport::TestCase
     failed = @browser.network.traffic.filter_map do |exchange|
       "#{exchange.response.status} #{exchange.request.url}" if exchange.response && exchange.response.status >= 400
     end
-    @browser.quit
+    @browser.reset
     Webhukhs::ReceivedWebhook.delete_all
 
     assert_empty failed, "Requests failed"
