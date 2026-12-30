@@ -22,10 +22,10 @@ This format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - `failed_validation` and `skipped` may now transition back to `received`, the way `error` already
   could, so that a webhook refused by a handler that was misconfigured at the time can be put back
   in line once the configuration is right.
+- Run the test suite against PostgreSQL 18 in CI alongside SQLite.
 
 ### Fixed
-- Generate `:jsonb` instead of `:json` for `request_headers` on PostgreSQL in `webhukhs:install`, so
-  the migration passes `strong_migrations`.
+- Generate `:jsonb` instead of `:json` for `request_headers` on PostgreSQL in `webhukhs:install`, so the migration passes `strong_migrations`.
 
 ## 0.8.2
 
