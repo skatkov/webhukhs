@@ -12,8 +12,7 @@ jobs:
     runs-on: ubuntu-slim
     name: Ruby ${{ matrix.ruby }}, Rails ${{ matrix.rails }}
     env:
-      BUNDLE_PATH: vendor/bundle
-      BUNDLE_DISABLE_SHARED_GEMS: "true"
+      BUNDLE_GEMFILE: gemfiles/rails_${{ matrix.rails }}.gemfile
       SIMPLECOV: "1"
     strategy:
       matrix:
@@ -34,7 +33,5 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - name: Install Appraisal
-        run: bundle exec appraisal install
       - name: Tests and lint
-        run: bundle exec appraisal rails-${{ matrix.rails }} rake
+        run: bundle exec rake
