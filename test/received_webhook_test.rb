@@ -165,27 +165,35 @@ class ReceivedWebhookTest < ActiveSupport::TestCase
     end
   end
 
-  test "request reader coerces reconstructed string headers to binary to match the body" do
+  test "round-trips binary request headers through JSON storage back to binary" do
     raw_body = '{"name":"Łukasz"}'.b
+    raw_header = +"msg_é".b
+    incoming_request = ActionDispatch::Request.new(
+      "CONTENT_TYPE" => "application/json".b,
+      "CONTENT_LENGTH" => raw_body.bytesize.to_s.b,
+      "HTTP_X_ID" => raw_header,
+      "HTTP_USER_AGENT" => "HookBot/\xFF".b,
+      "rack.input" => StringIO.new(raw_body),
+      "action_dispatch.request.path_parameters" => {"user_id" => "123"}
+    )
     webhook = Webhukhs::ReceivedWebhook.create!(
-      handler_event_id: "binary-headers-read",
+      handler_event_id: "binary-headers-round-trip",
       handler_module_name: "WebhookTestHandler",
-      status: "received",
-      body: raw_body,
-      request_headers: {
-        "CONTENT_TYPE" => "application/json",
-        "CONTENT_LENGTH" => raw_body.bytesize.to_s,
-        "HTTP_X_ID" => "msg_é",
-        "action_dispatch.request.path_parameters" => {"user_id" => "123"}
-      }
+      request: incoming_request
     )
 
+    assert_equal Encoding::ASCII_8BIT, raw_header.encoding
+
     reloaded = Webhukhs::ReceivedWebhook.find(webhook.id)
+    assert_equal "msg_é", reloaded.request_headers.fetch("HTTP_X_ID")
+    assert_equal "HookBot/\u{FFFD}", reloaded.request_headers.fetch("HTTP_USER_AGENT")
+
     reconstructed = reloaded.request
     header = reconstructed.headers["X-Id"]
 
     assert_equal Encoding::ASCII_8BIT, header.encoding
     assert_equal "msg_é".b, header
+    assert_equal "HookBot/\u{FFFD}".b, reconstructed.headers["User-Agent"]
     assert_equal "msg_é.".b + raw_body, "#{header}.#{reconstructed.raw_post}"
     assert_equal({"user_id" => "123"}, reconstructed.path_parameters)
     assert_equal Encoding::UTF_8, reloaded.request_headers.fetch("HTTP_X_ID").encoding

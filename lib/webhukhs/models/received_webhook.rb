@@ -2,6 +2,7 @@
 
 require "state_machine_enum"
 
+# Public namespace for Webhukhs runtime and configuration.
 module Webhukhs
   # ActiveRecord model that stores received webhook requests for async processing.
   class ReceivedWebhook < ActiveRecord::Base
@@ -38,7 +39,8 @@ module Webhukhs
       # only interested in the actual HTTP headers presented by the webserver. Mostly...
       headers = action_dispatch_request.env.filter_map do |header_name, header_value|
         if header_name.instance_of?(String) && header_name.upcase == header_name && header_value.instance_of?(String)
-          [header_name, header_value]
+          # shortcut: scrubs invalid UTF-8 header bytes to U+FFFD for the JSON column, base64-wrap non-UTF-8 values if a sender ever signs raw obs-text headers
+          [header_name, String.new(header_value, encoding: Encoding::UTF_8).scrub]
         end
       end.to_h
 
@@ -102,7 +104,8 @@ module Webhukhs
     # @return [ActionDispatch::Request]
     def request
       env = request_headers.transform_values { |value| value.instance_of?(String) ? value.b : value }
-      ActionDispatch::Request.new(env.merge("rack.input" => StringIO.new(body.b)))
+      env["rack.input"] = StringIO.new(body.b)
+      ActionDispatch::Request.new(env)
     end
 
     # Whether this webhook can be put back in line for processing.
